@@ -409,5 +409,8 @@ Please tick it off in the school portal when it is done:',
 		'tab_classes'          => 'Classes',
 		'tab_absences'         => 'Absences',
 		'tab_users'            => 'Accounts',
+		'dash_other_classes'   => 'Other classes of the school',
+		'dash_manage_classes'  => 'Manage all',
+		'dash_all_students'    => 'All %s students',
 	);
 }

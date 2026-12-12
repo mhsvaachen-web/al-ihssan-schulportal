@@ -165,7 +165,7 @@ function ais_send_invite( int $uid ): bool {
 		}
 		$html .= '<tr><td style="padding:28px;">' . ais_mail_block( $l, $name, $role, $set_url ) . '</td></tr>';
 	}
-	$html .= '<tr><td style="padding:0 28px 22px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#475366;"><p style="margin:0 0 6px;">' . esc_html( $texts[ 'ar' === $langs[0] ? 'de' : $langs[0] ]['fallback'] ) . '<br><span style="word-break:break-all;color:#16355a;">' . esc_html( $set_url ) . '</span></p></td></tr>';
+	$html .= '<tr><td style="padding:0 28px 22px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#475366;"><p style="margin:0 0 6px;">' . esc_html( $texts[ 'ar' === $langs[0] ? 'de' : $langs[0] ]['fallback'] ) . ( in_array( 'ar', $langs, true ) ? '<br><span dir="rtl" style="font-family:Tahoma,Arial,sans-serif;">' . esc_html( $texts['ar']['fallback'] ) . '</span>' : '' ) . '<br><span style="word-break:break-all;color:#16355a;">' . esc_html( $set_url ) . '</span></p></td></tr>';
 	$html .= '<tr><td style="background:#f5f0e6;padding:16px 28px;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#475366;text-align:center;">Moschee Al-Ihssan Aachen · MHSV Aachen e.V. · Grüner Weg 11a, 52070 Aachen · <a href="mailto:' . esc_attr( AIS_MAIL_REPLY_TO ) . '" style="color:#16355a;">' . esc_html( AIS_MAIL_REPLY_TO ) . '</a></td></tr>';
 	$html .= '</table></td></tr></table></body></html>';
 

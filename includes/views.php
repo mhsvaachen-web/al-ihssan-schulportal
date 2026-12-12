@@ -338,8 +338,22 @@ function ais_home_manager(): void {
 		echo '<h2 class="ais-h2">' . esc_html( ais_t( 'nav_my_classes' ) ) . '</h2>';
 		ais_class_cards( $mine );
 	}
+	// 0.7.1: Schulleitung sieht auf der Übersicht auch alle anderen Klassen.
+	$mine_ids = array_map( 'intval', wp_list_pluck( $mine, 'id' ) );
+	$others   = array_values(
+		array_filter(
+			$classes,
+			static function ( $c ) use ( $mine_ids ) {
+				return ! in_array( (int) $c->id, $mine_ids, true );
+			}
+		)
+	);
+	if ( $others ) {
+		echo '<div class="ais-titlebar"><h2 class="ais-h2">' . esc_html( $mine ? ais_t( 'dash_other_classes' ) : ais_t( 'all_classes' ) ) . '</h2><a class="ais-panel__more" href="' . esc_url( ais_url( array( 'view' => 'classes' ) ) ) . '">' . esc_html( ais_t( 'dash_manage_classes' ) ) . ' ›</a></div>';
+		ais_class_cards( $others );
+	}
 	echo '<div class="ais-dash">';
-	ais_panel_open( ais_t( 'top_students' ), 'quran', 'teal' );
+	ais_panel_open( ais_t( 'top_students' ), 'quran', 'teal', '<a class="ais-panel__more" href="' . esc_url( ais_url( array( 'view' => 'students' ) ) ) . '">' . esc_html( ais_t( 'dash_all_students', ais_num( count( $students ) ) ) ) . ' ›</a>' );
 	$rows = array();
 	foreach ( $students as $s ) {
 		$rows[] = array( $s, ais_progress( (int) $s->id ) );

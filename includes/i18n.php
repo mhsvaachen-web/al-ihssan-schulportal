@@ -510,5 +510,8 @@ Bitte im Schulportal abhaken, wenn sie erledigt ist:', 'السلام عليكم�
 		'tab_classes'       => array( 'Klassen', 'الحلقات' ),
 		'tab_absences'      => array( 'Fehlzeiten', 'الغياب' ),
 		'tab_users'         => array( 'Konten', 'الحسابات' ),
+		'dash_other_classes' => array( 'Weitere Klassen der Schule', 'فصول المدرسة الأخرى' ),
+		'dash_manage_classes' => array( 'Alle verwalten', 'إدارة الكل' ),
+		'dash_all_students' => array( 'Alle %s Schüler', 'كل الطلاب (%s)' ),
 	);
 }

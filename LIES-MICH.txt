@@ -1,4 +1,4 @@
-Al-Ihssan Schulportal 0.7.0 – Schule Ikrae (Arabisch- und Koranschule)
+Al-Ihssan Schulportal 0.7.1 – Schule Ikrae (Arabisch- und Koranschule)
 =====================================================================
 
 Was es kann
@@ -106,3 +106,6 @@ Update (z. B. 0.1.0 → 0.1.1)
         (laut Stundenplan, mit Sprung zur Anwesenheit), Anwesenheits-Ring (30 Tage), „Beste der Woche“ (Punkte, 7 Tage).
         Datum mit Hidschri-Datum im Kopf. Am Handy: App-Leiste unten (Übersicht, Klassen, Schüler, … und „Mehr“)
         statt der Reiter oben; WhatsApp-Knopf und Website-Leiste werden im Portal ausgeblendet. Keine Datenbank-Änderung.
+0.7.1 – Übersicht der Schulleitung: unter „Meine Klassen“ stehen jetzt auch alle weiteren Klassen der Schule als Karten
+        (mit Link „Alle verwalten“), beim Lernfortschritt ein Link „Alle n Schüler“. Einladungsmail: Hinweis
+        „Falls der Knopf nicht funktioniert“ zusätzlich auf Arabisch.
