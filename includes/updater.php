@@ -32,40 +32,34 @@ function ais_gh_basename(): string {
 	return plugin_basename( AIS_FILE );
 }
 
-/** Neuestes Release (6 Stunden zwischengespeichert). Rückgabe: ['version','zip','notes','url'] oder null. */
+/**
+ * Neueste Version = Versionsnummer im Plugin-Kopf auf dem Zweig „main“ (6 Stunden zwischengespeichert).
+ * Paket = Zip des Zweigs „main“. Auf „main“ landen nur fertige, geprüfte Versionen.
+ * Rückgabe: ['version','zip','notes','url'] oder null.
+ */
 function ais_gh_latest( bool $fresh = false ): ?array {
-	$token = ais_gh_token();
+	$token  = ais_gh_token();
 	$cached = get_site_transient( 'ais_gh_latest' );
 	if ( ! $fresh && is_array( $cached ) ) {
 		return $cached['version'] ? $cached : null;
 	}
-	$res  = wp_remote_get(
-		'https://api.github.com/repos/' . AIS_GH_REPO . '/releases/latest',
-		array(
-			'timeout' => 15,
-			'headers' => ais_gh_headers( 'application/vnd.github+json' ),
-		)
-	);
+	$base = 'https://api.github.com/repos/' . AIS_GH_REPO;
+	$res  = wp_remote_get( $base . '/contents/al-ihssan-schulportal.php?ref=main', array( 'timeout' => 15, 'headers' => ais_gh_headers( 'application/vnd.github.raw' ) ) );
 	$code = (int) wp_remote_retrieve_response_code( $res );
-	$out  = array( 'version' => '', 'zip' => '', 'notes' => '', 'url' => '', 'error' => '' );
+	$out  = array( 'version' => '', 'zip' => '', 'notes' => '', 'url' => 'https://github.com/' . AIS_GH_REPO, 'error' => '' );
 	if ( is_wp_error( $res ) ) {
 		$out['error'] = $res->get_error_message();
 	} elseif ( 200 !== $code ) {
 		$out['error'] = 'HTTP ' . $code . ( 404 === $code && '' === $token ? ' (privates Repository? Dann Schlüssel eintragen)' : '' );
+	} elseif ( preg_match( '/^[ \t\/*#@]*Version:\s*([0-9][0-9.]*)/mi', (string) wp_remote_retrieve_body( $res ), $m ) ) {
+		$out['version'] = $m[1];
+		$out['zip']     = $base . '/zipball/main';
+		$log            = wp_remote_get( $base . '/contents/LIES-MICH.txt?ref=main', array( 'timeout' => 15, 'headers' => ais_gh_headers( 'application/vnd.github.raw' ) ) );
+		if ( 200 === (int) wp_remote_retrieve_response_code( $log ) && preg_match( '/^' . preg_quote( $m[1], '/' ) . ' –.*?(?=^\d+\.\d+\.\d+ –|\z)/msu', (string) wp_remote_retrieve_body( $log ), $n ) ) {
+			$out['notes'] = trim( $n[0] );
+		}
 	} else {
-		$j = json_decode( wp_remote_retrieve_body( $res ), true );
-		foreach ( (array) ( $j['assets'] ?? array() ) as $a ) {
-			if ( 'al-ihssan-schulportal.zip' === ( $a['name'] ?? '' ) ) {
-				$out['zip'] = (string) $a['url']; // API-Adresse des Anhangs (privat → mit Schlüssel laden).
-			}
-		}
-		$out['version'] = ltrim( (string) ( $j['tag_name'] ?? '' ), 'vV' );
-		$out['notes']   = (string) ( $j['body'] ?? '' );
-		$out['url']     = (string) ( $j['html_url'] ?? '' );
-		if ( '' === $out['zip'] ) {
-			$out['version'] = '';
-			$out['error']   = 'no zip';
-		}
+		$out['error'] = 'Version nicht gefunden';
 	}
 	update_option( 'ais_gh_status', array( 'time' => time(), 'error' => $out['error'], 'version' => $out['version'] ), false );
 	set_site_transient( 'ais_gh_latest', $out, $out['error'] ? HOUR_IN_SECONDS : 6 * HOUR_IN_SECONDS );
@@ -103,11 +97,11 @@ add_filter(
 	}
 );
 
-/** Privaten Anhang selbst laden: erst mit Schlüssel die Weiterleitung holen, dann ohne Schlüssel herunterladen. */
+/** Zip selbst laden: erst (ggf. mit Schlüssel) die Weiterleitung holen, dann ohne Schlüssel herunterladen. */
 add_filter(
 	'upgrader_pre_download',
 	static function ( $reply, $package ) {
-		if ( ! is_string( $package ) || 0 !== strpos( $package, 'https://api.github.com/repos/' . AIS_GH_REPO . '/releases/assets/' ) ) {
+		if ( ! is_string( $package ) || 'https://api.github.com/repos/' . AIS_GH_REPO . '/zipball/main' !== $package ) {
 			return $reply;
 		}
 		$res = wp_remote_get(
@@ -115,7 +109,7 @@ add_filter(
 			array(
 				'timeout'     => 30,
 				'redirection' => 0,
-				'headers'     => ais_gh_headers( 'application/octet-stream' ),
+				'headers'     => ais_gh_headers( 'application/vnd.github+json' ),
 			)
 		);
 		if ( is_wp_error( $res ) ) {
@@ -130,6 +124,27 @@ add_filter(
 	},
 	10,
 	2
+);
+
+/** GitHub-Zip enthält den Ordner „inhaber-repo-abc123“ → in „al-ihssan-schulportal“ umbenennen, sonst entstünde ein zweites Plugin. */
+add_filter(
+	'upgrader_source_selection',
+	static function ( $source, $remote_source, $upgrader, $extra = array() ) {
+		if ( is_wp_error( $source ) || ( $extra['plugin'] ?? '' ) !== ais_gh_basename() ) {
+			return $source;
+		}
+		$want = trailingslashit( $remote_source ) . 'al-ihssan-schulportal/';
+		if ( untrailingslashit( $source ) === untrailingslashit( $want ) ) {
+			return $source;
+		}
+		if ( ! file_exists( trailingslashit( $source ) . 'al-ihssan-schulportal.php' ) ) {
+			return new WP_Error( 'ais_gh_pkg', 'Update-Paket unvollständig.' );
+		}
+		global $wp_filesystem;
+		return $wp_filesystem && $wp_filesystem->move( $source, $want, true ) ? $want : new WP_Error( 'ais_gh_move', 'Update-Ordner konnte nicht umbenannt werden.' );
+	},
+	10,
+	4
 );
 
 /** Fenster „Details ansehen“ in der Plugin-Liste. */
