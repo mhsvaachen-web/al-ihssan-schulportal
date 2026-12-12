@@ -1,0 +1,102 @@
+Al-Ihssan Schulportal 0.6.3 – Schule Ikrae (Arabisch- und Koranschule)
+=====================================================================
+
+Was es kann
+- Eigene Zugänge für Schulleitung, Lehrkräfte, Eltern und (ältere) Schüler.
+- Klassen (Koran/Hifz, Arabisch, Tadschwid, Islamkunde) mit Lehrkraft, Zeit und Lehrbuch.
+- Lehrkraft: Anwesenheit per Antippen (Da / Spät / Fehlt / Entschuldigt), auf Wunsch E-Mail an die Eltern bei „Fehlt“.
+- Lehrkraft: Hifz eintragen (Sure, von Vers, bis Vers, neu oder Wiederholung, Bewertung, Bemerkung).
+- Fortschritt je Schüler: Verse von 6.236, vollständige Suren, 30 Dschuz-Kacheln, Anwesenheitsquote.
+- Unterrichtstagebuch mit Hausaufgaben (gut für Arabisch-Klassen), Mitteilungen an Klasse oder ganze Schule.
+- Eltern: sehen nur ihre eigenen Kinder, melden Abwesenheit online (Lehrkraft bekommt E-Mail).
+- Deutsch unter /schulportal/, Arabisch unter /ar/schulportal/ (von rechts nach links).
+
+Datenschutz
+- Alle Daten bleiben in der eigenen WordPress-Datenbank auf dem Netcup-Server (Deutschland). Keine fremden Dienste.
+- Seite ist noindex und nicht in der Sitemap. Kein Cache für die Portalseite.
+- Lehrkräfte sehen nur ihre Klassen, Eltern nur ihre Kinder. Löschen eines Schülers löscht alle seine Einträge.
+- Beim Deaktivieren/Löschen des Plugins bleiben die Daten in der Datenbank erhalten (Tabellen wp_ais_*).
+
+Installation
+1. Sicherung machen (Plesk → Websites & Domains → al-ihssan.de → Sicherungskopien → Sichern).
+2. WordPress → Plugins → Installieren → Plugin hochladen → al-ihssan-schulportal.zip → Jetzt installieren → Aktivieren.
+3. Die Seite „Schulportal“ (/schulportal/) wird automatisch angelegt.
+4. Plugins → „Schulportal öffnen“ → als Administrator angemeldet bist Du automatisch Schulleitung.
+5. Reihenfolge: Zugänge (Lehrkräfte) → Klassen → Schüler (mit E-Mail der Eltern).
+
+Update (z. B. 0.1.0 → 0.1.1)
+1. WordPress → Plugins → Installieren → Plugin hochladen → neue Zip auswählen → Jetzt installieren.
+2. WordPress fragt „Das Plugin ist bereits installiert“ → „Aktuelle Version durch hochgeladene Version ersetzen“.
+   Alle Daten (Klassen, Schüler, Einträge) bleiben erhalten.
+
+Änderungen
+0.1.1 – Eigene Einladungsmail auf Deutsch und Arabisch (Rolle, Erklärung, Knopf „Passwort festlegen“, Link zum Portal,
+        Absendername „Moschee Al-Ihssan Aachen“, Antwort an info@al-ihssan.de) statt der englischen WordPress-Standardmail.
+0.2.0 – Web-App (PWA): Schulportal lässt sich auf iPhone und Android wie eine App auf den Home-Bildschirm legen
+        (Name „Schule Ikrae“ / „مدرسة اقرأ“, Symbol mit der Kuppel aus dem Moschee-Logo, startet direkt im Portal).
+        Hinweis „Als App installieren“ mit Schritten für iPhone und Knopf für Android; „Später“ blendet ihn 14 Tage aus.
+        Ohne Internet erscheint ein zweisprachiger Hinweis. Es werden keine Schülerdaten auf dem Handy gespeichert.
+        Voraussetzung: https (ist bei al-ihssan.de vorhanden).
+0.3.0 – Motivationspunkte: automatisch für Hifz (4–10), Wiederholung (2–5), Anwesenheit (2, verspätet 1), abgeschlossenen
+        Dschuz (50) und Bonuspunkte der Lehrkraft (+3/+5/+10 mit Grund). Stufen: Kinder unter 10 Jahren sehen eine
+        wachsende Pflanze (Keimling → Fruchtende Palme), ältere Schüler „Stufe 1–10“. Ehrentafel je Klasse (Monat und
+        insgesamt, Vorname + Initial, nur im Portal, Abmeldung je Schüler). Vorhandene Einträge werden beim Update
+        einmalig nachberechnet.
+        Online-Anmeldung: Jede Anmeldung über das Formular /ikrae-anmeldung/ erscheint zusätzlich im Portal unter
+        „Anmeldungen“. Klassen wählen → „Aufnehmen“ legt die Schüler an und schickt den Eltern die Einladung.
+        Die E-Mail an info@ kommt weiterhin wie bisher.
+0.3.1 – Reiter „Zugänge“ heißt jetzt „Lehrkräfte & Eltern“. Übersicht zeigt „So startest Du in 3 Schritten“
+        (Lehrkraft → Klasse → Schüler), solange etwas fehlt. Kacheln Schüler/Klassen/Lehrkräfte sind anklickbar.
+0.3.2 – Anzeigenamen: „Mein Profil“ (oben rechts) für alle; Schulleitung kann unter „Lehrkräfte & Eltern“ → „Bearbeiten“
+        Namen ändern (z. B. Spitzname „Abu Moadh“). Begrüßung und Einladungsmail nutzen den Anzeigenamen.
+0.3.3 – Schulleitung unterrichtet selbst: Bei „Klasse bearbeiten“ → „Lehrkraft“ steht die Schulleitung mit dem Zusatz
+        „(Schulleitung)“. Eigene Klassen erscheinen in der Übersicht unter „Meine Klassen“ (Anwesenheit, Hifz,
+        Tagebuch, Punkte). Kachel „Lehrkräfte“ zählt alle mit Rolle Lehrkraft plus alle, die eine Klasse unterrichten.
+        Reihenfolge der Klassen: Feld „Reihenfolge“ beim Bearbeiten und unter „Klassen“ die Liste „Reihenfolge der
+        Klassen“ mit ▲/▼. Gilt überall (Listen, Auswahlfelder, Ehrentafel). Beim Update automatisch vorbelegt:
+        التحضيري = 0, الأول = 1, الثاني = 2, الثالث = 3, الرابع = 4 (andere Klassen danach).
+0.3.4 – Englisch: /en/schulportal/ ist komplett englisch (Texte, Datumsformat, Suren-Umschrift, Stufen, Bonus-Gründe,
+        App-Kasten, PWA-Manifest „Ikrae School“). Einladung aus der englischen Oberfläche: Englisch + Deutsch + Arabisch.
+        Seitentitel EN „School portal“ (Meta _ai_title_en) wird beim Update gesetzt. Neue Datei includes/i18n-en.php.
+0.3.5 – Einladungen nachvollziehbar: In „Lehrkräfte & Eltern“ steht je Person „Wartet auf Passwort“ / „Aktiv“, Datum der
+        letzten Einladung und ggf. „Versand fehlgeschlagen“ (Fehler von wp_mail). Neuer Knopf „Link erzeugen“ (nur für
+        Lehrkräfte/Eltern/Schüler): zeigt den Passwort-Link einmalig mit „Link kopieren“ und „Per WhatsApp senden“.
+        Nach „Einladung gesendet“ Hinweis auf Spam-Ordner. Neue Datei includes/invite-tools.php.
+0.4.0 – Aufgaben: Klasse → Reiter „Aufgaben“ → „Neue Aufgabe geben“ (Art: Sure/Verse, Lesen, Buchstaben schreiben,
+        Arabisch-Übung, Sonstiges; ganze Klasse oder einzelne Schüler; Fälligkeit; optional E-Mail an Eltern).
+        Eltern (bzw. Schüler mit eigenem Zugang) haken in der Übersicht „Erledigt“ ab, optional mit Foto/Notiz.
+        Lehrkraft: „Bestätigen“ (+5 Punkte, einmal je Aufgabe) oder „Nochmal üben“. Übersicht „Wer hat was erledigt?“
+        mit Quote je Schüler; Schulleitung sieht „Aufgaben je Klasse (30 Tage)“. Hausaufgabe im Unterrichtstagebuch
+        wird automatisch zur Aufgabe (fällig nach 7 Tagen). Fotos: uploads/ais-private/tasks/, verkleinert, ohne
+        Standortdaten, nur über das Portal mit Rechteprüfung, nach 60 Tagen automatisch gelöscht.
+        Design: Icons in Navigation, Reitern und für jede Aufgabenart. DB-Version 5 (2 neue Tabellen).
+0.4.1 – „So startest Du in 3 Schritten“: erledigte Schritte nicht mehr durchgestrichen, sondern grüner Haken + „Erledigt“,
+        leicht abgeschwächt. Kasten lässt sich mit „Ausblenden ×“ schließen (gilt dauerhaft für das eigene Konto).
+0.4.2 – Handy: Formularfelder stehen bis 600 px Breite untereinander (nur „von Vers/bis Vers“ bleiben nebeneinander).
+        iPhone-Datumsfeld läuft nicht mehr über, Checkbox „Nicht auf der Ehrentafel zeigen“ liegt nicht mehr darüber,
+        Seite hat keinen seitlichen Überlauf mehr. Geprüft: 24 Portal-Ansichten × DE/AR/EN auf 390 px.
+0.4.3 – Reiterleiste: ab 601 px Breite brechen die Reiter in eine zweite Zeile um statt rechts abgeschnitten zu werden
+        (z. B. „Ehrentafel“ bei der Schulleitung). Handy: Leiste zum Wischen mit weichem Rand als Hinweis.
+0.5.0 – Neuer Reiter „Überblick“ je Klasse (öffnet jetzt als Erstes): eine Karte pro Schüler mit „Zuletzt“ (letzter
+        Hifz-Eintrag, letzte erledigte Aufgabe, Anwesenheit, jeweils mit Datum), „Offen“ (überfällig zuerst) und
+        „Als Nächstes“ (nächster Hifz-Abschnitt aus den letzten Einträgen bzw. nächste Aufgabe). Ampel mit Grund:
+        rot = 2× überfällig, „nochmal üben“, 2× abwesend oder über 3 Wochen nichts; gelb = 1× überfällig, über
+        10 Tage nichts oder noch keine Einträge. Filter „Braucht Aufmerksamkeit“. Knopf „Hifz eintragen“ füllt
+        Schüler, Sure und Verse vor. Keine neue Tabelle, nutzt vorhandene Daten.
+0.6.0 – „Ansicht als …“ (Schulleitung): unter „Lehrkräfte & Eltern“ bei jedem Eltern-, Schüler- oder Lehrkraft-Konto
+        und im Schülerprofil („Ansicht der Eltern“). Zeigt das Portal genau wie diese Person es sieht. Nur Ansicht:
+        Speichern ist gesperrt, endet mit „Ansicht beenden“ oder nach 60 Minuten. Konten der Schulleitung/Admins
+        lassen sich nicht ansehen.
+        Sprachaufnahmen: Bei Aufgaben „Sure auswendig“, „Lesen“ und „Buchstaben“ können Eltern/Schüler direkt im
+        Browser aufnehmen (bis 5 Min.) oder eine Sprachmemo hochladen (bis 25 MB). Die Lehrkraft hört sie in der
+        Aufgabe an und bewertet mit Ausgezeichnet / Sehr gut / Gut / Wiederholen. Mit Sure/Versen wird die Note
+        auch ins Hifz-Heft übernommen (mit Punkten); „Wiederholen“ schickt die Aufgabe zum Üben zurück.
+        Aufnahmen liegen privat bei den Fotos (uploads/ais-private), nur mit Rechteprüfung abspielbar, nach
+        60 Tagen gelöscht. DB-Version 6 (3 neue Spalten in task_status).
+0.6.1 – Fehler behoben: Lehrkräfte mit genau EINER Klasse bekamen auf ihrer Übersicht „There has been a critical
+        error“ (seit 0.4.0, Hinweis „Aufgaben warten auf Prüfung“). Betrifft auch „Ansicht als“ für diese Lehrkräfte.
+0.6.2 – Unterrichtszeit mit arabischem Tag (z. B. „الأحد 10:00 - 13:00“) wird in der richtigen Reihenfolge angezeigt
+        (vorher stand „13:00 - 10:00“).
+0.6.3 – Auto-Update: neue Versionen kommen aus dem GitHub-Repository mhsvaachen-web/al-ihssan-schulportal.
+        Öffentlich: nichts einrichten. Privat: unter Settings → Schulportal-Updates einen Lese-Schlüssel eintragen. Danach
+        erscheinen Updates unter Plugins (oder laufen automatisch, wenn „Automatische Aktualisierungen“ an ist).
