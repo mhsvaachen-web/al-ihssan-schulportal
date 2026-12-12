@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Al-Ihssan Schulportal
  * Description: Schulportal der Schule Ikrae (Arabisch- und Koranschule) der Moschee Al-Ihssan Aachen: Schulleitung, Lehrer, Schüler und Eltern mit eigenem Login. Klassen, Hifz-Fortschritt, Anwesenheit, Unterrichtstagebuch, Mitteilungen. Deutsch und Arabisch.
- * Version: 0.6.4
+ * Version: 0.7.0
  * Author: MHSV Aachen e.V.
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AIS_VERSION', '0.6.4' );
+define( 'AIS_VERSION', '0.7.0' );
 define( 'AIS_DB_VERSION', '6' );
 define( 'AIS_FILE', __FILE__ );
 define( 'AIS_DIR', __DIR__ );
@@ -36,6 +36,7 @@ require_once AIS_DIR . '/includes/pwa.php';
 require_once AIS_DIR . '/includes/points.php';
 require_once AIS_DIR . '/includes/applications.php';
 require_once AIS_DIR . '/includes/tasks.php';
+require_once AIS_DIR . '/includes/dashboard.php';
 require_once AIS_DIR . '/includes/overview.php';
 require_once AIS_DIR . '/includes/profile.php';
 require_once AIS_DIR . '/includes/actions.php';

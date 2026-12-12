@@ -1,4 +1,4 @@
-Al-Ihssan Schulportal 0.6.4 – Schule Ikrae (Arabisch- und Koranschule)
+Al-Ihssan Schulportal 0.7.0 – Schule Ikrae (Arabisch- und Koranschule)
 =====================================================================
 
 Was es kann
@@ -101,3 +101,8 @@ Update (z. B. 0.1.0 → 0.1.1)
         Öffentlich: nichts einrichten. Privat: unter Settings → Schulportal-Updates einen Lese-Schlüssel eintragen. Danach
         erscheinen Updates unter Plugins (oder laufen automatisch, wenn „Automatische Aktualisierungen“ an ist).
 0.6.4 – Eltern-Übersicht: Kinderkarten sind breiter (Text bricht nicht mehr in schmale Zeilen um).
+0.7.0 – Moderne Übersicht für Schulleitung und Lehrkräfte: farbige Kennzahl-Kacheln, Kasten „Wartet auf Dich“
+        (neue Anmeldungen, Aufgaben zum Prüfen, offene Entschuldigungen, Einladungen ohne Passwort), „Klassen heute“
+        (laut Stundenplan, mit Sprung zur Anwesenheit), Anwesenheits-Ring (30 Tage), „Beste der Woche“ (Punkte, 7 Tage).
+        Datum mit Hidschri-Datum im Kopf. Am Handy: App-Leiste unten (Übersicht, Klassen, Schüler, … und „Mehr“)
+        statt der Reiter oben; WhatsApp-Knopf und Website-Leiste werden im Portal ausgeblendet. Keine Datenbank-Änderung.

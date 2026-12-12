@@ -139,15 +139,7 @@ add_filter(
 	5
 );
 
-add_action(
-	'ais_home_manager_top',
-	static function () {
-		$n = count( ais_applications( 'new' ) );
-		if ( $n ) {
-			echo '<a class="ais-card ais-notice" href="' . esc_url( ais_url( array( 'view' => 'applications' ) ) ) . '">' . ais_icon( 'bell' ) . '<span><strong>' . esc_html( ais_t( 'apps_new', (int) $n ) ) . '</strong><span class="ais-muted">' . esc_html( ais_t( 'apps_new_hint' ) ) . '</span></span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		}
-	}
-);
+/* 0.7.0: neue Anmeldungen stehen auf der Übersicht im Kasten „Wartet auf Dich“. */
 
 function ais_view_applications(): void {
 	if ( ! ais_can_manage() ) {

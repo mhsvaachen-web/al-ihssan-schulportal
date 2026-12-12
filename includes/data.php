@@ -230,6 +230,9 @@ function ais_attendance_rate( array $where = array(), int $days = 30 ): ?float {
 	if ( ! empty( $where['class_id'] ) ) {
 		$sql .= $wpdb->prepare( ' AND class_id = %d', $where['class_id'] );
 	}
+	if ( ! empty( $where['class_ids'] ) ) {
+		$sql .= ' AND class_id IN (' . implode( ',', array_map( 'intval', (array) $where['class_ids'] ) ) . ')';
+	}
 	$rows = $wpdb->get_results( $sql . ' GROUP BY status' ); // phpcs:ignore WordPress.DB
 	$all  = 0;
 	$ok   = 0;

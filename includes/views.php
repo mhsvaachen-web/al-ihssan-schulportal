@@ -105,6 +105,7 @@ function ais_icon( string $name ): string {
 		'logout' => '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
 		// 0.4.0: Icons für Navigation, Reiter und Aufgaben.
 		'home'     => '<path d="m3 11 9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+		'more'     => '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
 		'tasks'    => '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
 		'quran'    => '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
 		'mic'      => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -223,7 +224,7 @@ function ais_userbar(): void {
 	<div class="ais-bar">
 		<div class="ais-bar__who">
 			<span class="ais-avatar" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $u->display_name, 0, 1 ) ) ); ?></span>
-			<span><strong><?php echo esc_html( ais_t( 'hello', $u->display_name ) ); ?></strong><small><?php echo esc_html( ais_user_role_label( $u ) ); ?></small></span>
+			<span><strong><?php echo esc_html( ais_t( 'hello', $u->display_name ) ); ?></strong><small><?php echo esc_html( ais_user_role_label( $u ) ); ?> · <?php echo esc_html( ais_today_line() ); ?></small></span>
 		</div>
 		<span class="ais-bar__links"><a class="ais-link" href="<?php echo esc_url( ais_url( array( 'view' => 'profile' ) ) ); ?>"><?php echo ais_icon( 'users' ); // phpcs:ignore ?><?php ais_e( 'my_profile' ); ?></a><?php ais_userbar_logout(); ?></span>
 	</div>
@@ -233,6 +234,7 @@ function ais_userbar(): void {
 			<a href="<?php echo esc_url( ais_url( 'home' === $k ? array() : array( 'view' => $k ) ) ); ?>"<?php echo $current === $k ? ' aria-current="page"' : ''; ?>><?php echo ais_icon( ais_nav_icon( $k ) ); // phpcs:ignore ?><span><?php echo esc_html( $label ); ?></span></a>
 		<?php endforeach; ?>
 	</nav>
+	<?php ais_tabbar( $nav, $current ); ?>
 	<?php endif; ?>
 	<?php
 }
@@ -309,22 +311,35 @@ function ais_home_manager(): void {
 			}
 		)
 	);
+	$all_ids  = array_map( 'intval', wp_list_pluck( $classes, 'id' ) );
 	do_action( 'ais_home_manager_top' );
-	echo '<div class="ais-kpis">';
-	ais_kpi( ais_num( count( $students ) ), ais_t( 'k_students' ), 'users', ais_url( array( 'view' => 'students' ) ) );
-	ais_kpi( ais_num( count( $classes ) ), ais_t( 'k_classes' ), 'book', ais_url( array( 'view' => 'classes' ) ) );
-	ais_kpi( ais_num( count( $teachers ) ), ais_t( 'k_teachers' ), 'star', ais_url( array( 'view' => 'users' ) ) );
-	ais_kpi( ais_pct( ais_attendance_rate() ), ais_t( 'k_attendance' ), 'check' );
-	ais_kpi( ais_num( ais_recent_new_ayat() ), ais_t( 'k_ayat' ), 'clock' );
+	echo '<div class="ais-tiles">';
+	ais_tile( ais_num( count( $students ) ), ais_t( 'k_students' ), 'users', 'gold', ais_url( array( 'view' => 'students' ) ) );
+	ais_tile( ais_num( count( $classes ) ), ais_t( 'k_classes' ), 'book', 'blue', ais_url( array( 'view' => 'classes' ) ) );
+	ais_tile( ais_num( count( $teachers ) ), ais_t( 'k_teachers' ), 'user', 'violet', ais_url( array( 'view' => 'users' ) ) );
+	ais_tile( ais_pct( ais_attendance_rate() ), ais_t( 'dash_att' ), 'check', 'green', '', ais_t( 'dash_30d' ) );
+	ais_tile( ais_num( ais_recent_new_ayat() ), ais_t( 'dash_new_ayat' ), 'quran', 'teal', '', ais_t( 'dash_30d' ) );
 	echo '</div>';
 	ais_setup_steps( count( $teachers ), count( $classes ), count( $students ) );
+	echo '<div class="ais-dash">';
+	ais_waiting_panel(
+		array(
+			array( 'inbox', ais_t( 'dash_w_apps' ), count( ais_applications( 'new' ) ), ais_url( array( 'view' => 'applications' ) ) ),
+			array( 'tasks', ais_t( 'dash_w_tasks' ), ais_tasks_to_review( $all_ids ), ais_url( array( 'view' => 'classes' ) ) ),
+			array( 'calendar', ais_t( 'dash_w_abs' ), count( $open ), ais_url( array( 'view' => 'absences' ) ) ),
+			array( 'user', ais_t( 'dash_w_invites' ), ais_pending_invites(), ais_url( array( 'view' => 'users' ) ) ),
+		)
+	);
+	ais_today_panel( $classes );
+	ais_att_panel();
+	ais_week_panel();
+	echo '</div>';
 	if ( $mine ) {
 		echo '<h2 class="ais-h2">' . esc_html( ais_t( 'nav_my_classes' ) ) . '</h2>';
 		ais_class_cards( $mine );
 	}
-	echo '<div class="ais-grid2">';
-	// Fortschritt nach Schülern.
-	echo '<section class="ais-card"><h2>' . esc_html( ais_t( 'top_students' ) ) . '</h2>';
+	echo '<div class="ais-dash">';
+	ais_panel_open( ais_t( 'top_students' ), 'quran', 'teal' );
 	$rows = array();
 	foreach ( $students as $s ) {
 		$rows[] = array( $s, ais_progress( (int) $s->id ) );
@@ -336,16 +351,11 @@ function ais_home_manager(): void {
 		}
 	);
 	ais_progress_list( array_slice( $rows, 0, 8 ) );
-	echo '</section>';
-	echo '<section class="ais-card"><h2>' . esc_html( ais_t( 'recent_hifz' ) ) . '</h2>';
+	ais_panel_close();
+	ais_panel_open( ais_t( 'recent_hifz' ), 'clock', 'blue' );
 	ais_hifz_table( ais_recent_hifz(), true );
-	echo '</section>';
+	ais_panel_close();
 	echo '</div>';
-	if ( $open ) {
-		echo '<section class="ais-card"><h2>' . esc_html( ais_t( 'k_open_abs' ) ) . '</h2>';
-		ais_absence_table( $open, true );
-		echo '</section>';
-	}
 	do_action( 'ais_home_manager_bottom' );
 }
 
@@ -367,14 +377,36 @@ function ais_progress_list( array $rows ): void {
 
 function ais_home_teacher(): void {
 	$classes = ais_my_classes();
+	$ids     = array_map( 'intval', wp_list_pluck( $classes, 'id' ) );
 	do_action( 'ais_home_teacher_top', $classes );
+	$n = 0;
+	foreach ( $classes as $c ) {
+		$n += (int) $c->n;
+	}
+	$wait = array();
+	foreach ( $classes as $c ) {
+		$wait[] = array( 'tasks', ais_t( 'dash_w_tasks_in', $c->name ), ais_tasks_to_review( array( (int) $c->id ) ), ais_url( array( 'view' => 'class', 'id' => (string) $c->id, 'tab' => 'tasks' ) ) );
+	}
+	echo '<div class="ais-tiles">';
+	ais_tile( ais_num( $n ), ais_t( 'k_my_students' ), 'users', 'gold' );
+	ais_tile( ais_num( count( $classes ) ), ais_t( 'k_classes' ), 'book', 'blue', ais_url( array( 'view' => 'classes' ) ) );
+	ais_tile( $ids ? ais_pct( ais_attendance_rate( array( 'class_ids' => $ids ) ) ) : '–', ais_t( 'dash_att' ), 'check', 'green', '', ais_t( 'dash_30d' ) );
+	ais_tile( ais_num( $ids ? ais_tasks_to_review( $ids ) : 0 ), ais_t( 'dash_to_review' ), 'tasks', 'violet' );
+	echo '</div>';
+	echo '<div class="ais-dash">';
+	ais_waiting_panel( $wait );
+	ais_today_panel( $classes );
+	echo '</div>';
 	echo '<h2 class="ais-h2">' . esc_html( ais_t( 'nav_my_classes' ) ) . '</h2>';
 	ais_class_cards( $classes );
-	$ids = wp_list_pluck( $classes, 'id' );
 	if ( $ids ) {
-		echo '<section class="ais-card"><h2>' . esc_html( ais_t( 'recent_hifz' ) ) . '</h2>';
+		echo '<div class="ais-dash">';
+		ais_att_panel( $ids );
+		ais_week_panel( $ids );
+		echo '</div>';
+		ais_panel_open( ais_t( 'recent_hifz' ), 'clock', 'blue' );
 		ais_hifz_table( ais_recent_hifz( $ids ), true );
-		echo '</section>';
+		ais_panel_close();
 	}
 }
 

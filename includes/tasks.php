@@ -728,25 +728,7 @@ function ais_review_notice( array $classes ): void {
 	}
 }
 
-add_action(
-	'ais_home_teacher_top',
-	static function ( $classes ) {
-		// WordPress packt ein Array mit genau einem Objekt bei do_action() aus (Altlast) → wieder zum Array machen.
-		ais_review_notice( is_array( $classes ) ? $classes : array_filter( array( $classes ) ) );
-	}
-);
-add_action(
-	'ais_home_manager_top',
-	static function () {
-		$mine = array_filter(
-			ais_classes(),
-			static function ( $c ) {
-				return (int) $c->teacher_id === get_current_user_id();
-			}
-		);
-		ais_review_notice( $mine );
-	}
-);
+/* 0.7.0: Hinweise „warten auf Prüfung“ stehen auf der Übersicht jetzt im Kasten „Wartet auf Dich“ (includes/dashboard.php). */
 
 function ais_class_tab_tasks( $c, array $students, array $back ): void {
 	$tasks = ais_tasks_of_class( (int) $c->id );
