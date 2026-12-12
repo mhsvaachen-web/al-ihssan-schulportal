@@ -1,4 +1,4 @@
-Al-Ihssan Schulportal 0.6.3 – Schule Ikrae (Arabisch- und Koranschule)
+Al-Ihssan Schulportal 0.6.4 – Schule Ikrae (Arabisch- und Koranschule)
 =====================================================================
 
 Was es kann
@@ -100,3 +100,4 @@ Update (z. B. 0.1.0 → 0.1.1)
 0.6.3 – Auto-Update: neue Versionen kommen aus dem GitHub-Repository mhsvaachen-web/al-ihssan-schulportal.
         Öffentlich: nichts einrichten. Privat: unter Settings → Schulportal-Updates einen Lese-Schlüssel eintragen. Danach
         erscheinen Updates unter Plugins (oder laufen automatisch, wenn „Automatische Aktualisierungen“ an ist).
+0.6.4 – Eltern-Übersicht: Kinderkarten sind breiter (Text bricht nicht mehr in schmale Zeilen um).
