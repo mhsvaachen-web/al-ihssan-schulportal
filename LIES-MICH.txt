@@ -1,4 +1,4 @@
-Al-Ihssan Schulportal 0.7.1 – Schule Ikrae (Arabisch- und Koranschule)
+Al-Ihssan Schulportal 0.8.0 – Schule Ikrae (Arabisch- und Koranschule)
 =====================================================================
 
 Was es kann
@@ -109,3 +109,10 @@ Update (z. B. 0.1.0 → 0.1.1)
 0.7.1 – Übersicht der Schulleitung: unter „Meine Klassen“ stehen jetzt auch alle weiteren Klassen der Schule als Karten
         (mit Link „Alle verwalten“), beim Lernfortschritt ein Link „Alle n Schüler“. Einladungsmail: Hinweis
         „Falls der Knopf nicht funktioniert“ zusätzlich auf Arabisch.
+0.8.0 – Hausaufgaben der Woche (neuer Reiter „Woche“ je Klasse, DB-Version 7): Kalenderwoche mit ‹ ›, Schülergruppen
+        (einmal anlegen, gelten für alle Wochen), Aufgaben je Gruppe mit Vorlagen, Seite −/+ mit einem Tipp,
+        Buchstaben-Feld mit Buchstabentafel und „+ nächster Buchstabe“, Häufigkeit (z. B. 5× pro Woche; Eltern tippen
+        „Heute geübt“), Abweichung für einzelne Schüler, „Allen zuweisen“, Vorschau je Kind. „Vorwoche übernehmen“
+        legt neue Aufgaben an (optional Seiten +1); die alte Woche bleibt unverändert, doppelte werden übersprungen.
+        Vergangene Wochen sind nur noch ansehbar. Jede Änderung steht im Protokoll (Tabelle task_log). Vor dem Update
+        wird eine Sicherung der Aufgaben als Datei in uploads/ais-private/ angelegt. Bisherige Aufgaben bleiben gültig.

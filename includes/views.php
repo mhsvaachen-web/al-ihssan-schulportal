@@ -132,8 +132,8 @@ function ais_flash(): void {
 	if ( 'link_ready' === $m ) {
 		return; // Der Link-Kasten ist Meldung genug.
 	}
-	$bad = in_array( $m, array( 'error', 'forbidden', 'login_failed', 'invite_failed', 'photo_bad', 'audio_bad', 'viewas_readonly' ), true );
-	$key = in_array( $m, array( 'saved', 'deleted', 'error', 'forbidden', 'invite_sent', 'invite_failed', 'user_exists', 'abs_sent', 'app_accepted', 'task_saved', 'task_done', 'photo_bad', 'audio_bad', 'viewas_readonly' ), true ) ? $m : 'saved';
+	$bad = in_array( $m, array( 'error', 'forbidden', 'login_failed', 'invite_failed', 'photo_bad', 'audio_bad', 'viewas_readonly', 'wk_dup', 'wk_past' ), true );
+	$key = in_array( $m, array( 'saved', 'deleted', 'error', 'forbidden', 'invite_sent', 'invite_failed', 'user_exists', 'abs_sent', 'app_accepted', 'task_saved', 'task_done', 'photo_bad', 'audio_bad', 'viewas_readonly', 'wk_dup', 'wk_past', 'wk_copied', 'wk_nothing' ), true ) ? $m : 'saved';
 	if ( 'invite_sent' === $m ) {
 		echo '<div class="ais-flash" role="status">' . esc_html( ais_t( 'invite_sent' ) . ' ' . ais_t( 'invite_spam_hint' ) ) . '</div>';
 		return;
@@ -186,6 +186,7 @@ function ais_nav_icon( string $k ): string {
 		'lessons'      => 'sheet',
 		'points'       => 'star',
 		'overview'     => 'eye',
+		'week'         => 'calendar',
 	);
 	return $m[ $k ] ?? 'star';
 }
@@ -555,6 +556,7 @@ function ais_view_class( int $id ): void {
 	$tab  = ais_get( 'tab', 'overview' );
 	$tabs = array(
 		'overview'   => ais_t( 'tab_overview' ),
+		'week'       => ais_t( 'tab_week' ),
 		'attendance' => ais_t( 'tab_attendance' ),
 		'tasks'      => ais_t( 'tab_tasks' ),
 		'hifz'       => ais_t( 'tab_hifz' ),

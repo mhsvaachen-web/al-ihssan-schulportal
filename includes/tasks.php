@@ -85,7 +85,7 @@ function ais_tasks_for_student( int $sid, int $limit = 40, int $days = 0 ): arra
 	}
 	$t   = ais_table( 'tasks' );
 	$st  = ais_table( 'task_status' );
-	$sql = "SELECT t.*, s.status, s.note AS s_note, s.photo, s.audio, s.grade, s.done_at, s.checked_at FROM $t t LEFT JOIN $st s ON s.task_id = t.id AND s.student_id = %d WHERE t.class_id IN (" . implode( ',', array_map( 'intval', $cids ) ) . ") AND (t.student_ids = '' OR t.student_ids LIKE %s)";
+	$sql = "SELECT t.*, s.status, s.note AS s_note, s.photo, s.audio, s.grade, s.reps, s.done_at, s.checked_at FROM $t t LEFT JOIN $st s ON s.task_id = t.id AND s.student_id = %d WHERE t.class_id IN (" . implode( ',', array_map( 'intval', $cids ) ) . ") AND (t.student_ids = '' OR t.student_ids LIKE %s)";
 	$arg = array( $sid, '%,' . $sid . ',%' );
 	if ( $days ) {
 		$sql  .= ' AND t.created >= %s';
@@ -781,7 +781,7 @@ function ais_class_tab_tasks( $c, array $students, array $back ): void {
 		}
 		$pct = $targets ? round( $done / count( $targets ) * 100 ) : 0;
 		echo '<li><a class="ais-taskrow" href="' . esc_url( ais_url( array( 'view' => 'task', 'id' => (string) $t->id ) ) ) . '">' . ais_task_badge( $t->type ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo '<span class="ais-taskrow__body"><strong dir="auto">' . esc_html( $t->title ) . '</strong><span class="ais-muted">' . esc_html( implode( ' · ', array_filter( array( ais_task_due_text( (string) $t->due ), '' === $t->student_ids ? ais_t( 'task_whole_class' ) : ais_t( 'task_n_students', count( $targets ) ) ) ) ) ) . '</span>';
+		echo '<span class="ais-taskrow__body"><strong dir="auto">' . esc_html( $t->title ) . '</strong><span class="ais-muted">' . esc_html( implode( ' · ', array_filter( array( function_exists( 'ais_task_params_line' ) ? ais_task_params_line( $t ) : '', ais_task_due_text( (string) $t->due ), '' === $t->student_ids ? ais_t( 'task_whole_class' ) : ais_t( 'task_n_students', count( $targets ) ) ) ) ) ) . '</span>';
 		echo '<span class="ais-bar-mini" style="--w:' . esc_attr( (string) max( 1, $pct ) ) . '%"><i></i></span></span>';
 		echo '<span class="ais-taskrow__num"><b>' . esc_html( $done . '/' . count( $targets ) ) . '</b>' . ( $wait ? '<small class="ais-tchip ais-tchip--done">' . esc_html( ais_t( 'to_review', $wait ) ) . '</small>' : '' ) . '</span></a></li>';
 	}
@@ -835,10 +835,16 @@ function ais_view_task( int $id ): void {
 	$c    = ais_class( (int) $t->class_id );
 	$back = array( 'view' => 'task', 'id' => (string) $t->id );
 	$map  = ais_task_status_map( (int) $t->id );
-	echo '<p><a class="ais-link" href="' . esc_url( ais_url( array( 'view' => 'class', 'id' => (string) $t->class_id, 'tab' => 'tasks' ) ) ) . '">← ' . esc_html( $c ? $c->name : ais_t( 'back' ) ) . '</a></p>';
+	$wk_back = ! empty( $t->week ) && function_exists( 'ais_task_week_monday' ) ? array( 'tab' => 'week', 'd' => ais_task_week_monday( $t ) ) : array( 'tab' => 'tasks' );
+	echo '<p><a class="ais-link" href="' . esc_url( ais_url( array( 'view' => 'class', 'id' => (string) $t->class_id ) + $wk_back ) ) . '">← ' . esc_html( $c ? $c->name : ais_t( 'back' ) ) . '</a></p>';
 	echo '<section class="ais-card ais-taskhead">' . ais_task_badge( $t->type ) . '<div><span class="ais-muted">' . esc_html( ais_task_type_label( $t->type ) ) . '</span><h2 dir="auto">' . esc_html( $t->title ) . '</h2>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $t->surah ) {
 		echo '<p class="ais-meta">' . ais_icon( 'quran' ) . esc_html( ais_surah_name( (int) $t->surah ) ) . ' <bdi dir="ltr">' . (int) $t->ayah_from . '–' . (int) $t->ayah_to . '</bdi></p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+	if ( function_exists( 'ais_task_params_line' ) && ais_task_params_line( $t ) ) {
+		echo '<p class="ais-meta">' . esc_html( ais_task_params_line( $t ) ) . '</p>' . ais_task_letters_html( $t ); // phpcs:ignore WordPress.Security.EscapeOutput
+	} elseif ( function_exists( 'ais_task_letters_html' ) ) {
+		echo ais_task_letters_html( $t ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	if ( $t->details ) {
 		echo '<p dir="auto">' . nl2br( esc_html( $t->details ) ) . '</p>';
@@ -868,6 +874,9 @@ function ais_view_task( int $id ): void {
 		}
 		$r = $map[ $sid ] ?? null;
 		echo '<li class="ais-checkrow"><div class="ais-checkrow__who"><strong>' . esc_html( ais_student_name( $s ) ) . '</strong>' . ais_task_chip( $r->status ?? null, (string) $t->due ); // phpcs:ignore WordPress.Security.EscapeOutput
+		if ( $r && ! empty( $r->reps ) && function_exists( 'ais_task_params' ) && ais_task_params( $t )['per_week'] > 1 ) {
+			echo '<small class="ais-muted">' . esc_html( ais_t( 'wk_reps', (int) $r->reps, ais_task_params( $t )['per_week'] ) ) . '</small>';
+		}
 		if ( $r && $r->done_at && 'done' === $r->status ) {
 			$by = get_user_by( 'id', (int) $r->done_by );
 			echo '<small class="ais-muted">' . esc_html( ais_t( 'done_by', $by ? $by->display_name : '–', ais_date( substr( $r->done_at, 0, 10 ) ) ) ) . '</small>';
@@ -920,8 +929,12 @@ function ais_view_task( int $id ): void {
 function ais_task_family_card( $t, int $sid, bool $can_mark, array $back ): void {
 	$state = ais_task_state( $t->status, (string) $t->due );
 	echo '<li class="ais-ftask ais-ftask--' . esc_attr( $state ) . '"><div class="ais-ftask__head">' . ais_task_badge( $t->type ) . '<div><strong dir="auto">' . esc_html( $t->title ) . '</strong>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	$meta = array_filter( array( ais_task_type_label( $t->type ), ais_task_due_text( (string) $t->due ) ) );
+	$meta = array_filter( array( ais_task_type_label( $t->type ), function_exists( 'ais_task_params_line' ) ? ais_task_params_line( $t ) : '', ais_task_due_text( (string) $t->due ) ) );
 	echo '<span class="ais-muted">' . esc_html( implode( ' · ', $meta ) ) . '</span><span>' . ais_task_chip( $t->status, (string) $t->due ) . '</span></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	if ( function_exists( 'ais_task_letters_html' ) ) {
+		echo ais_task_letters_html( $t ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo ais_task_reps_html( $t, $sid, $can_mark && in_array( $state, array( 'open', 'late' ), true ), $back ); // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 	if ( $t->surah && 0 !== strpos( $t->title, ais_surah_name( (int) $t->surah ) ) ) {
 		echo '<p class="ais-meta">' . ais_icon( 'quran' ) . esc_html( ais_surah_name( (int) $t->surah ) ) . ' <bdi dir="ltr">' . (int) $t->ayah_from . '–' . (int) $t->ayah_to . '</bdi></p>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}

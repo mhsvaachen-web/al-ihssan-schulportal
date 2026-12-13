@@ -16,6 +16,7 @@ function ais_roles(): array {
 }
 
 function ais_activate(): void {
+	ais_backup_before_7();
 	$had_points = (bool) get_option( 'ais_points_backfilled' );
 	ais_install_tables();
 	if ( ! $had_points && function_exists( 'ais_backfill_points' ) ) {
@@ -214,10 +215,15 @@ function ais_install_tables(): void {
 		ayah_to smallint(5) unsigned NOT NULL DEFAULT 0,
 		due varchar(10) NOT NULL DEFAULT '',
 		lesson_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		week varchar(8) NOT NULL DEFAULT '',
+		group_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		source_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		params varchar(500) NOT NULL DEFAULT '',
 		created datetime NOT NULL,
 		PRIMARY KEY  (id),
 		KEY class_id (class_id),
-		KEY lesson_id (lesson_id)
+		KEY lesson_id (lesson_id),
+		KEY week (week)
 		) $c;"
 	);
 	dbDelta(
@@ -231,6 +237,7 @@ function ais_install_tables(): void {
 		audio varchar(60) NOT NULL DEFAULT '',
 		grade tinyint(3) unsigned NOT NULL DEFAULT 0,
 		hifz_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		reps tinyint(3) unsigned NOT NULL DEFAULT 0,
 		done_by bigint(20) unsigned NOT NULL DEFAULT 0,
 		done_at datetime DEFAULT NULL,
 		checked_by bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -240,6 +247,68 @@ function ais_install_tables(): void {
 		KEY student_id (student_id)
 		) $c;"
 	);
+	// 0.8.0 Schülergruppen je Klasse und Änderungsprotokoll der Aufgaben.
+	dbDelta(
+		'CREATE TABLE ' . ais_table( 'groups' ) . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		class_id bigint(20) unsigned NOT NULL,
+		name varchar(80) NOT NULL,
+		sort_order int(11) NOT NULL DEFAULT 0,
+		created datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY class_id (class_id)
+		) $c;"
+	);
+	dbDelta(
+		'CREATE TABLE ' . ais_table( 'group_members' ) . " (
+		group_id bigint(20) unsigned NOT NULL,
+		student_id bigint(20) unsigned NOT NULL,
+		class_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		PRIMARY KEY  (group_id,student_id),
+		KEY class_student (class_id,student_id)
+		) $c;"
+	);
+	dbDelta(
+		'CREATE TABLE ' . ais_table( 'task_log' ) . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		task_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		class_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		action varchar(20) NOT NULL DEFAULT '',
+		val_before longtext NOT NULL,
+		val_after longtext NOT NULL,
+		created datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY task_id (task_id),
+		KEY class_id (class_id)
+		) $c;"
+	);
+}
+
+/**
+ * Vor der Umstellung auf DB-Version 7 (0.8.0): Sicherung der Aufgaben-Tabellen als JSON-Datei
+ * in uploads/ais-private/ (Zufallsname, wie bei den Fotos). Danach folgen nur Ergänzungen, gelöscht wird nichts.
+ */
+function ais_backup_before_7(): void {
+	global $wpdb;
+	$old = (string) get_option( 'ais_db_version' );
+	if ( '' === $old || (int) $old >= 7 || get_option( 'ais_backup_6_file' ) ) {
+		return;
+	}
+	try {
+		$data = array( 'db' => $old, 'time' => current_time( 'mysql' ) );
+		foreach ( array( 'tasks', 'task_status' ) as $n ) {
+			$data[ $n ] = $wpdb->get_results( 'SELECT * FROM ' . ais_table( $n ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		}
+		$dir  = dirname( ais_task_photo_dir() );
+		$file = 'backup-db6-' . wp_generate_password( 32, false ) . '.json';
+		if ( false !== file_put_contents( $dir . '/' . $file, wp_json_encode( $data, JSON_UNESCAPED_UNICODE ) ) ) { // phpcs:ignore
+			update_option( 'ais_backup_6_file', $file, false );
+		}
+	} catch ( \Throwable $e ) {
+		// Sicherung ist eine Vorsichtsmaßnahme; das Update läuft trotzdem (es ändert keine vorhandenen Daten).
+		unset( $e );
+	}
 }
 
 function ais_install_roles(): void {

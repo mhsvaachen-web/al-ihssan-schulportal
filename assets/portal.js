@@ -176,3 +176,57 @@ document.addEventListener('click', function (e) {
 		});
 	});
 })();
+
+/* 0.8.0: Hausaufgaben der Woche – Vorlagen, Buchstaben-Feld, Gruppe gewechselt */
+(function () {
+	var order = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي';
+	function letters(v) {
+		v = v.replace(/[اإآ]/g, 'أ');
+		var out = [];
+		for (var i = 0; i < order.length; i++) { if (v.indexOf(order[i]) > -1) { out.push(order[i]); } }
+		return out;
+	}
+	document.querySelectorAll('.ais-wk-form').forEach(function (form) {
+		var box = form.querySelector('[data-wk-letters]');
+		var inp = form.querySelector('[data-wk-letters-input]');
+		function paint() {
+			var on = letters(inp.value);
+			box.querySelectorAll('[data-letter]').forEach(function (b) { b.classList.toggle('is-on', on.indexOf(b.getAttribute('data-letter')) > -1); });
+		}
+		function syncType() {
+			var r = form.querySelector('[data-task-type]:checked');
+			box.hidden = !(r && r.value === 'letters');
+		}
+		box.querySelectorAll('[data-letter]').forEach(function (b) {
+			b.addEventListener('click', function () {
+				var on = letters(inp.value), l = b.getAttribute('data-letter'), i = on.indexOf(l);
+				if (i > -1) { on.splice(i, 1); } else { on.push(l); }
+				inp.value = letters(on.join('')).join(' ');
+				paint();
+			});
+		});
+		inp.addEventListener('input', paint);
+		form.querySelectorAll('[data-task-type]').forEach(function (r) { r.addEventListener('change', syncType); });
+		syncType();
+		// Vorlage: Art, Titel, Seite, Häufigkeit vorbelegen.
+		form.querySelectorAll('[data-wk-tpl]').forEach(function (b) {
+			b.addEventListener('click', function () {
+				var t = form.querySelector('[data-task-type][value="' + b.getAttribute('data-type') + '"]');
+				if (t) { t.checked = true; t.dispatchEvent(new Event('change')); }
+				form.querySelector('[data-wk-title]').value = b.getAttribute('data-title');
+				var page = form.querySelector('[data-wk-page]');
+				if (b.getAttribute('data-page') === '0') { page.value = ''; }
+				form.querySelector('[data-wk-per]').value = b.getAttribute('data-per');
+				form.querySelectorAll('[data-wk-tpl]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+				(b.getAttribute('data-page') === '1' ? page : form.querySelector('[data-wk-title]')).focus();
+			});
+		});
+		// Andere Gruppe gewählt → Einzelauswahl zurücksetzen.
+		var grp = form.querySelector('[data-wk-group]');
+		if (grp) {
+			grp.addEventListener('change', function () {
+				form.querySelectorAll('.ais-wk-who input[type=checkbox]').forEach(function (c) { c.checked = false; });
+			});
+		}
+	});
+})();
