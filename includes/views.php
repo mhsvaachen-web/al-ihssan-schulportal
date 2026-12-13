@@ -132,8 +132,8 @@ function ais_flash(): void {
 	if ( 'link_ready' === $m ) {
 		return; // Der Link-Kasten ist Meldung genug.
 	}
-	$bad = in_array( $m, array( 'error', 'forbidden', 'login_failed', 'invite_failed', 'photo_bad', 'audio_bad', 'viewas_readonly', 'wk_dup', 'wk_past' ), true );
-	$key = in_array( $m, array( 'saved', 'deleted', 'error', 'forbidden', 'invite_sent', 'invite_failed', 'user_exists', 'abs_sent', 'app_accepted', 'task_saved', 'task_done', 'photo_bad', 'audio_bad', 'viewas_readonly', 'wk_dup', 'wk_past', 'wk_copied', 'wk_nothing' ), true ) ? $m : 'saved';
+	$bad = in_array( $m, array( 'error', 'forbidden', 'login_failed', 'invite_failed', 'photo_bad', 'audio_bad', 'viewas_readonly', 'wk_dup', 'wk_past', 'imp_blocked' ), true );
+	$key = in_array( $m, array( 'saved', 'deleted', 'error', 'forbidden', 'invite_sent', 'invite_failed', 'user_exists', 'abs_sent', 'app_accepted', 'task_saved', 'task_done', 'photo_bad', 'audio_bad', 'viewas_readonly', 'wk_dup', 'wk_past', 'wk_copied', 'wk_nothing', 'imp_done', 'imp_blocked' ), true ) ? $m : 'saved';
 	if ( 'invite_sent' === $m ) {
 		echo '<div class="ais-flash" role="status">' . esc_html( ais_t( 'invite_sent' ) . ' ' . ais_t( 'invite_spam_hint' ) ) . '</div>';
 		return;

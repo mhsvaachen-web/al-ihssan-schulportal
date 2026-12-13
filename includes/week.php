@@ -683,6 +683,10 @@ function ais_class_tab_week( $c, array $students, array $back ): void {
 		}
 	}
 
+	if ( ! $past ) {
+		ais_week_import_box( $c, $students, $monday, $back );
+	}
+
 	// Blöcke: je Gruppe, dann ganze Klasse, dann einzelne Schüler.
 	$blocks = array();
 	foreach ( $groups as $g ) {
@@ -736,6 +740,7 @@ function ais_class_tab_week( $c, array $students, array $back ): void {
 	}
 	echo '</div>';
 
+	ais_week_quran_section( $c, $students, $back );
 	ais_week_preview( $students, $tasks );
 	ais_week_groups_editor( $c, $students, $groups, $monday, $back );
 	echo '<p class="ais-muted ais-small">' . esc_html( ais_t( 'wk_footer_hint' ) ) . ' <a class="ais-link" href="' . esc_url( ais_url( array( 'view' => 'class', 'id' => (string) $cid, 'tab' => 'tasks' ) ) ) . '">' . esc_html( ais_t( 'wk_all_tasks' ) ) . '</a></p>';
@@ -753,7 +758,7 @@ function ais_week_task_card( $t, $c, array $students, array $groups, array $name
 	$edit = ! $past && ais_task_editable( $t );
 	echo '<li class="ais-wk-task">';
 	echo '<div class="ais-wk-task__top">' . ais_task_badge( $t->type ) . '<div class="ais-wk-task__body"><a class="ais-wk-task__title" href="' . esc_url( ais_url( array( 'view' => 'task', 'id' => (string) $t->id ) ) ) . '" dir="auto">' . esc_html( $t->title ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	$meta = array_filter( array( ais_task_params_line( $t ), $t->surah ? ais_surah_name( (int) $t->surah ) : '', ais_task_due_text( (string) $t->due ) ) );
+	$meta = array_filter( array( ais_task_params_line( $t ), $t->surah ? ais_surah_name( (int) $t->surah ) : ( 'hifz' === $t->type ? ais_t( 'imp_surah_each' ) : '' ), ais_task_due_text( (string) $t->due ) ) );
 	echo '<span class="ais-muted">' . esc_html( implode( ' · ', $meta ) ) . '</span>';
 	if ( ( 0 === (int) ( $t->group_id ?? 0 ) && '' !== (string) $t->student_ids ) || ais_week_is_split( $t ) ) {
 		echo '<span class="ais-wk-names" dir="auto">' . esc_html( ais_t( 'wk_for' ) . ' ' . implode( ais_is_ar() ? '، ' : ', ', array_map( static function ( $id ) use ( $names ) { return $names[ $id ] ?? '?'; }, $targets ) ) ) . '</span>'; // phpcs:ignore Generic.Formatting
@@ -885,6 +890,8 @@ function ais_week_preview( array $students, array $tasks ): void {
 			foreach ( $mine as $t ) {
 				$line = ais_task_params_line( $t );
 				$l    = ais_task_params( $t )['letters'];
+				$sur  = function_exists( 'ais_task_student_surah_text' ) ? ais_task_student_surah_text( $t, (int) $s->id ) : '';
+				$line = implode( ' · ', array_filter( array( $line, $sur ) ) );
 				echo '<li><span dir="auto">' . esc_html( $t->title ) . '</span>' . ( $line ? ' <small class="ais-muted">' . esc_html( $line ) . '</small>' : '' ) . ( $l ? ' <small lang="ar" dir="rtl">' . esc_html( implode( ' ', $l ) ) . '</small>' : '' ) . '</li>';
 			}
 			echo '</ol>';

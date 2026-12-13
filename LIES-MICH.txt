@@ -1,4 +1,4 @@
-Al-Ihssan Schulportal 0.8.1 – Schule Ikrae (Arabisch- und Koranschule)
+Al-Ihssan Schulportal 0.9.0 – Schule Ikrae (Arabisch- und Koranschule)
 =====================================================================
 
 Was es kann
@@ -117,3 +117,8 @@ Update (z. B. 0.1.0 → 0.1.1)
         Vergangene Wochen sind nur noch ansehbar. Jede Änderung steht im Protokoll (Tabelle task_log). Vor dem Update
         wird eine Sicherung der Aufgaben als Datei in uploads/ais-private/ angelegt. Bisherige Aufgaben bleiben gültig.
 0.8.1 – Woche: Link „Zur aktuellen Woche“ eindeutiger, Liste „Vorwoche übernehmen“ am Handy ordentlicher umbrochen.
+0.9.0 – Koran-Fortschritt je Schüler (Reiter „Woche“, DB-Version 8): neben jedem Kind seine aktuelle(n) Sure(n) als Chips;
+        Sure wählen fügt hinzu, Antippen wechselt In Bearbeitung → Abgeschlossen → Offen. Die Aufgabe „Sure auswendig
+        lernen“ ohne feste Sure zeigt Eltern „Deine Sure: …“; bei der Bewertung entsteht der Hifz-Eintrag für diese Sure.
+        Neu „Aus Text übernehmen“: Wochentext der Lehrkraft einfügen (الطلاب: …, 1) …, 2) …, Name: Sure + Sure) →
+        Vorschau → Übernehmen. Namen nur exakt (إلياس ≠ إلياس سليم), bei unklaren Namen oder Suren wird nichts gespeichert.

@@ -247,6 +247,22 @@ function ais_install_tables(): void {
 		KEY student_id (student_id)
 		) $c;"
 	);
+	// 0.9.0 Aktuelle Suren je Schüler (Koran-Fortschritt).
+	dbDelta(
+		'CREATE TABLE ' . ais_table( 'student_surahs' ) . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		student_id bigint(20) unsigned NOT NULL,
+		class_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		surah smallint(5) unsigned NOT NULL,
+		status varchar(10) NOT NULL DEFAULT 'doing',
+		by_user bigint(20) unsigned NOT NULL DEFAULT 0,
+		created datetime NOT NULL,
+		updated datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY student_class_surah (student_id,class_id,surah),
+		KEY class_id (class_id)
+		) $c;"
+	);
 	// 0.8.0 Schülergruppen je Klasse und Änderungsprotokoll der Aufgaben.
 	dbDelta(
 		'CREATE TABLE ' . ais_table( 'groups' ) . " (

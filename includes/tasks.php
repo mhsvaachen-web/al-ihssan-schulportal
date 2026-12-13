@@ -657,6 +657,13 @@ function ais_task_set_check( $t, int $sid, string $verdict, int $grade = 0 ): vo
 	);
 	if ( $grade && ais_task_gradable( $t ) && (int) $t->surah > 0 ) {
 		$data['hifz_id'] = ais_task_sync_hifz( $t, $sid, $grade, $old );
+	} elseif ( $grade && 'hifz' === (string) $t->type && function_exists( 'ais_student_current_surah' ) && ais_student_current_surah( $sid, (int) $t->class_id ) ) {
+		// 0.9.0: Aufgabe „Sure“ ohne feste Sure → Hifz-Eintrag für die aktuelle Sure des Kindes (ganze Sure).
+		$tt            = clone $t;
+		$tt->surah     = ais_student_current_surah( $sid, (int) $t->class_id );
+		$tt->ayah_from = 1;
+		$tt->ayah_to   = 0;
+		$data['hifz_id'] = ais_task_sync_hifz( $tt, $sid, $grade, $old );
 	}
 	if ( $old ) {
 		$wpdb->update( ais_table( 'task_status' ), $data, array( 'id' => (int) $old->id ) );
@@ -937,6 +944,8 @@ function ais_task_family_card( $t, int $sid, bool $can_mark, array $back ): void
 	}
 	if ( $t->surah && 0 !== strpos( $t->title, ais_surah_name( (int) $t->surah ) ) ) {
 		echo '<p class="ais-meta">' . ais_icon( 'quran' ) . esc_html( ais_surah_name( (int) $t->surah ) ) . ' <bdi dir="ltr">' . (int) $t->ayah_from . '–' . (int) $t->ayah_to . '</bdi></p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	} elseif ( function_exists( 'ais_task_student_surah_text' ) && ais_task_student_surah_text( $t, $sid ) ) {
+		echo '<p class="ais-meta ais-mysurah">' . ais_icon( 'quran' ) . esc_html( ais_t( 'sur_yours', ais_task_student_surah_text( $t, $sid ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	if ( $t->details ) {
 		echo '<p class="ais-ftask__details" dir="auto">' . nl2br( esc_html( $t->details ) ) . '</p>';

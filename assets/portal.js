@@ -230,3 +230,14 @@ document.addEventListener('click', function (e) {
 		}
 	});
 })();
+
+/* 0.9.0: Sure wählen → sofort speichern; nach Änderung zur Koran-Liste springen */
+(function () {
+	document.querySelectorAll('select[data-autosubmit]').forEach(function (s) {
+		s.addEventListener('change', function () { if (s.value) { s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit(); } });
+	});
+	var p = new URLSearchParams(location.search), el = null;
+	if (p.get('f') === 'q') { el = document.getElementById('koran'); }
+	if (p.get('imp') === '1') { el = document.getElementById('import'); }
+	if (el) { el.open = true; setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 50); }
+})();
