@@ -472,5 +472,6 @@ Please tick it off in the school portal when it is done:',
 		'wk_past' => 'Past weeks can no longer be changed.',
 		'wk_copied' => 'Last week’s tasks copied. The old week is unchanged.',
 		'wk_nothing' => 'Nothing to copy: all tasks are already there.',
+		'wk_goto_this' => 'Go to current week',
 	);
 }

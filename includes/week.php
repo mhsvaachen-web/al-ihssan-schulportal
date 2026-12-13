@@ -637,7 +637,7 @@ function ais_class_tab_week( $c, array $students, array $back ): void {
 	echo '<section class="ais-card ais-wk-head"><a class="ais-wk-nav" href="' . esc_url( $url( ais_week_add( $monday, -1 ) ) ) . '" aria-label="' . esc_attr( ais_t( 'wk_prev' ) ) . '"><span aria-hidden="true">‹</span></a>';
 	echo '<div class="ais-wk-head__mid"><h2>' . esc_html( ais_week_label( $monday ) ) . '</h2>';
 	if ( ais_week_monday() !== $monday ) {
-		echo '<a class="ais-link" href="' . esc_url( $url( ais_week_monday() ) ) . '">' . esc_html( ais_t( 'wk_this' ) ) . '</a>';
+		echo '<a class="ais-link" href="' . esc_url( $url( ais_week_monday() ) ) . '">' . esc_html( ais_t( 'wk_goto_this' ) ) . '</a>';
 	} else {
 		echo '<span class="ais-muted">' . esc_html( ais_t( 'wk_this' ) ) . '</span>';
 	}

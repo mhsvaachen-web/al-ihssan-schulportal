@@ -1,4 +1,4 @@
-Al-Ihssan Schulportal 0.8.0 – Schule Ikrae (Arabisch- und Koranschule)
+Al-Ihssan Schulportal 0.8.1 – Schule Ikrae (Arabisch- und Koranschule)
 =====================================================================
 
 Was es kann
@@ -116,3 +116,4 @@ Update (z. B. 0.1.0 → 0.1.1)
         legt neue Aufgaben an (optional Seiten +1); die alte Woche bleibt unverändert, doppelte werden übersprungen.
         Vergangene Wochen sind nur noch ansehbar. Jede Änderung steht im Protokoll (Tabelle task_log). Vor dem Update
         wird eine Sicherung der Aufgaben als Datei in uploads/ais-private/ angelegt. Bisherige Aufgaben bleiben gültig.
+0.8.1 – Woche: Link „Zur aktuellen Woche“ eindeutiger, Liste „Vorwoche übernehmen“ am Handy ordentlicher umbrochen.

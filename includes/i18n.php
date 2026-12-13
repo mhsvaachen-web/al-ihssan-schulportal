@@ -573,5 +573,6 @@ Bitte im Schulportal abhaken, wenn sie erledigt ist:', 'السلام عليكم�
 		'wk_past' => array( 'Vergangene Wochen können nicht mehr geändert werden.', 'لا يمكن تعديل الأسابيع الماضية.' ),
 		'wk_copied' => array( 'Aufgaben der Vorwoche übernommen. Die alte Woche ist unverändert.', 'تم نسخ واجبات الأسبوع السابق. الأسبوع القديم دون تغيير.' ),
 		'wk_nothing' => array( 'Nichts zu übernehmen: alle Aufgaben sind schon da.', 'لا شيء للنسخ: كل الواجبات موجودة.' ),
+		'wk_goto_this' => array( 'Zur aktuellen Woche', 'إلى الأسبوع الحالي' ),
 	);
 }

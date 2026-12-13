@@ -704,7 +704,8 @@ a.ais-tile:hover { border-color: var(--t-fg); transform: translateY(-1px); box-s
 .ais-wk-copy.is-big { border-color: var(--ais-petrol); background: #f5f8fd; }
 .ais-wk-copy p { margin: 2px 0 6px; }
 .ais-wk-copy__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .92rem; }
-.ais-wk-copy__list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ais-wk-copy__list li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; }
+.ais-wk-copy__list li small { grid-column: 2; }
 .ais-wk-copy__list .ais-ttype { transform: scale(.8); }
 .ais-wk-copy:not(.is-big) .ais-wk-copy__list { display: none; }
 .ais-wk-copy__form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
