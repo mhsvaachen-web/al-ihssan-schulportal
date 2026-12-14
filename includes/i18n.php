@@ -608,5 +608,10 @@ Bitte im Schulportal abhaken, wenn sie erledigt ist:', 'السلام عليكم�
 		'imp_apply_hint' => array( 'Schon vorhandene gleiche Aufgaben werden nicht doppelt angelegt. Weitere Suren der Kinder bleiben unverändert.', 'الواجبات الموجودة لا تُكرر. السور الأخرى للطلاب تبقى كما هي.' ),
 		'imp_done' => array( 'Aus dem Text übernommen.', 'تم الإدخال من النص.' ),
 		'imp_blocked' => array( 'Nicht gespeichert: Im Text gibt es noch unklare Namen oder Suren.', 'لم يُحفظ: في النص أسماء أو سور غير واضحة.' ),
+		'imp_map_lead' => array( 'Wer ist gemeint? Wähle für jeden unklaren Namen das richtige Kind. Das merkt sich das Portal für die nächsten Wochen.', 'من المقصود؟ اختر الطالب الصحيح لكل اسم غير واضح. ستحفظ البوابة ذلك للأسابيع القادمة.' ),
+		'imp_map_who' => array( '„%s“ ist:', '«%s» هو:' ),
+		'imp_map_btn' => array( 'Zuordnen und neue Vorschau', 'ربط ومعاينة جديدة' ),
+		'imp_map_hint' => array( 'Es wird nur zugeordnet, was Du hier auswählst. Das Portal rät keine Namen.', 'يُربط فقط ما تختاره هنا. البوابة لا تخمّن الأسماء.' ),
+		'imp_aliases' => array( 'Gemerkte Namens-Zuordnungen (%s)', 'ربط الأسماء المحفوظ (%s)' ),
 	);
 }

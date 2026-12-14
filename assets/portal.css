@@ -820,3 +820,9 @@ a.ais-tile:hover { border-color: var(--t-fg); transform: translateY(-1px); box-s
 }
 .ais-quran .ais-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 4px; }
 .ais-quran .ais-legend > span { display: inline-flex; align-items: center; }
+
+/* 0.9.1 Namen zuordnen */
+.ais-imp-map { background: #fff; color: var(--ais-ink, #1f2a37); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.ais-imp-map .ais-field { margin-bottom: 8px; }
+.ais-imp-alias { list-style: none; padding: 0; margin: 6px 0 0; }
+.ais-imp-alias li { padding: 4px 0; border-bottom: 1px solid #eef1f4; }

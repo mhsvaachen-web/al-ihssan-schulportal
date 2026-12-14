@@ -507,5 +507,10 @@ Please tick it off in the school portal when it is done:',
 		'imp_apply_hint' => 'Identical tasks already there are not created twice. Children’s other surahs stay as they are.',
 		'imp_done' => 'Imported from the text.',
 		'imp_blocked' => 'Not saved: the text still has unclear names or surahs.',
+		'imp_map_lead' => 'Who is meant? Choose the right child for each unclear name. The portal remembers it for the next weeks.',
+		'imp_map_who' => '“%s” is:',
+		'imp_map_btn' => 'Assign and preview again',
+		'imp_map_hint' => 'Only what you choose here is assigned. The portal never guesses names.',
+		'imp_aliases' => 'Saved name assignments (%s)',
 	);
 }

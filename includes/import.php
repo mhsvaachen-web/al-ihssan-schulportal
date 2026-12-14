@@ -31,21 +31,49 @@ function ais_imp_digits( string $s ): string {
 	return strtr( $s, array( '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9' ) );
 }
 
-/** Namensverzeichnis der Klasse: voller Name und Vorname (normalisiert) → IDs. */
-function ais_imp_name_index( array $students ): array {
+/** Von der Lehrkraft bestätigte Zuordnungen „Name im Text“ → Schüler-ID, je Klasse. */
+function ais_imp_aliases( int $cid ): array {
+	$all = get_option( 'ais_name_alias', array() );
+	return is_array( $all ) && isset( $all[ $cid ] ) && is_array( $all[ $cid ] ) ? $all[ $cid ] : array();
+}
+
+function ais_imp_save_aliases( int $cid, array $map ): void {
+	$all = get_option( 'ais_name_alias', array() );
+	$all = is_array( $all ) ? $all : array();
+	$all[ $cid ] = $map;
+	if ( ! $map ) {
+		unset( $all[ $cid ] );
+	}
+	update_option( 'ais_name_alias', $all, false );
+}
+
+/** Namensverzeichnis der Klasse: Zuordnungen, voller Name und Vorname (normalisiert) → IDs. */
+function ais_imp_name_index( array $students, int $cid = 0 ): array {
 	$full  = array();
 	$first = array();
+	$ids   = array();
 	foreach ( $students as $s ) {
+		$ids[]                                              = (int) $s->id;
 		$full[ ais_imp_norm( ais_student_name( $s ) ) ][]  = (int) $s->id;
 		$first[ ais_imp_norm( (string) $s->first_name ) ][] = (int) $s->id;
 	}
-	return array( $full, $first );
+	$alias = array();
+	foreach ( $cid ? ais_imp_aliases( $cid ) : array() as $k => $sid ) {
+		if ( in_array( (int) $sid, $ids, true ) ) {
+			$alias[ (string) $k ] = (int) $sid;
+		}
+	}
+	return array( $full, $first, $alias );
 }
 
 /** Ein Name → array( id ) | array( 0, 'unknown'|'ambiguous' ). Voller Name hat Vorrang (إلياس ≠ إلياس سليم). */
 function ais_imp_match_name( string $raw, array $index ): array {
 	list( $full, $first ) = $index;
-	$n = ais_imp_norm( $raw );
+	$alias = $index[2] ?? array();
+	$n     = ais_imp_norm( $raw );
+	if ( isset( $alias[ $n ] ) ) {
+		return array( $alias[ $n ] );
+	}
 	if ( isset( $full[ $n ] ) ) {
 		return 1 === count( $full[ $n ] ) ? array( $full[ $n ][0] ) : array( 0, 'ambiguous' );
 	}
@@ -127,8 +155,8 @@ function ais_imp_task_from_line( string $line ): array {
 }
 
 /** Text zerlegen. Ergebnis mit Gruppen (Schüler-IDs + Aufgaben), Suren je Schüler und Problemen. */
-function ais_imp_parse( string $text, array $students ): array {
-	$index  = ais_imp_name_index( $students );
+function ais_imp_parse( string $text, array $students, int $cid = 0 ): array {
+	$index  = ais_imp_name_index( $students, $cid );
 	$out    = array( 'blocks' => array(), 'surahs' => array(), 'problems' => array(), 'ignored' => array() );
 	$cur    = null;
 	$lines  = preg_split( '/\R/u', str_replace( "\r", '', $text ) );
@@ -256,7 +284,7 @@ add_action(
 			ais_week_back( $cid, $monday, 'wk_past' );
 		}
 		$students = ais_students( $cid );
-		$p        = ais_imp_parse( (string) $data['text'], $students );
+		$p        = ais_imp_parse( (string) $data['text'], $students, $cid );
 		if ( $p['problems'] ) {
 			ais_back( 'imp_blocked', array( 'view' => 'class', 'id' => (string) $cid, 'tab' => 'week', 'd' => $monday, 'imp' => '1' ) );
 		}
@@ -320,6 +348,46 @@ add_action(
 	}
 );
 
+/** Lehrkraft ordnet unklare Namen ausdrücklich einem Schüler zu (wird für künftige Texte gemerkt). */
+add_action(
+	'ais_action_week_import_map',
+	static function ( $back ) {
+		$data = get_transient( ais_imp_key() );
+		$cid  = ais_post_int( 'class_id' );
+		if ( ! $data || (int) $data['cid'] !== $cid || ! ais_can_access_class( $cid ) ) {
+			ais_back( 'forbidden' );
+		}
+		$enr   = array_map( 'intval', wp_list_pluck( ais_students( $cid ), 'id' ) );
+		$alias = ais_imp_aliases( $cid );
+		$raw   = (array) ( $_POST['ais_raw'] ?? array() ); // phpcs:ignore WordPress.Security
+		$map   = (array) ( $_POST['ais_map'] ?? array() ); // phpcs:ignore WordPress.Security
+		foreach ( $raw as $i => $name ) {
+			$sid = absint( $map[ $i ] ?? 0 );
+			$key = ais_imp_norm( sanitize_text_field( wp_unslash( (string) $name ) ) );
+			if ( $sid && '' !== $key && in_array( $sid, $enr, true ) ) {
+				$alias[ $key ] = $sid;
+				ais_task_log( 0, $cid, 'alias', null, array( 'name' => $key, 'student' => $sid ) );
+			}
+		}
+		ais_imp_save_aliases( $cid, $alias );
+		ais_back( '', array( 'view' => 'class', 'id' => (string) $cid, 'tab' => 'week', 'd' => (string) $data['monday'], 'imp' => '1' ) );
+	}
+);
+
+add_action(
+	'ais_action_week_alias_del',
+	static function ( $back ) {
+		$cid = ais_post_int( 'class_id' );
+		if ( ! ais_can_access_class( $cid ) ) {
+			ais_back( 'forbidden' );
+		}
+		$alias = ais_imp_aliases( $cid );
+		unset( $alias[ ais_post( 'alias' ) ] );
+		ais_imp_save_aliases( $cid, $alias );
+		ais_back( 'deleted', $back + array( 'imp' => '1' ) );
+	}
+);
+
 /* ---------- Ansicht ---------- */
 
 /** Kasten „Aus Text übernehmen“ (Eingabe) bzw. Vorschau nach dem Einfügen. */
@@ -336,22 +404,61 @@ function ais_week_import_box( $c, array $students, string $monday, array $back )
 	echo '<input type="hidden" name="class_id" value="' . (int) $cid . '"><input type="hidden" name="monday" value="' . esc_attr( $monday ) . '">';
 	echo '<label class="ais-field"><span>' . esc_html( ais_t( 'imp_text' ) ) . '</span><textarea name="ais_text" rows="10" dir="auto" placeholder="' . esc_attr( ais_t( 'imp_ph' ) ) . '">' . esc_textarea( $show ? (string) $data['text'] : '' ) . '</textarea></label>';
 	echo '<div class="ais-actions"><button class="btn btn--soft">' . ais_icon( 'eye' ) . esc_html( ais_t( 'imp_preview_btn' ) ) . '</button></div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	echo '<p class="ais-muted ais-small">' . esc_html( ais_t( 'imp_rules' ) ) . '</p></details>';
+	echo '<p class="ais-muted ais-small">' . esc_html( ais_t( 'imp_rules' ) ) . '</p>';
+	$alias = ais_imp_aliases( $cid );
+	if ( $alias ) {
+		$by = array();
+		foreach ( $students as $s ) {
+			$by[ (int) $s->id ] = ais_student_name( $s );
+		}
+		echo '<details class="ais-imp-ign"><summary class="ais-link">' . esc_html( ais_t( 'imp_aliases', count( $alias ) ) ) . '</summary><ul class="ais-imp-alias">';
+		foreach ( $alias as $k => $sid ) {
+			echo '<li><span dir="auto">' . esc_html( (string) $k ) . '</span> → <strong dir="auto">' . esc_html( $by[ (int) $sid ] ?? '?' ) . '</strong> ';
+			ais_form( 'week_alias_del', $back, 'ais-inline' );
+			echo '<input type="hidden" name="class_id" value="' . (int) $cid . '"><input type="hidden" name="alias" value="' . esc_attr( (string) $k ) . '"><button class="ais-link ais-link--danger">' . esc_html( ais_t( 'delete' ) ) . '</button></form></li>';
+		}
+		echo '</ul></details>';
+	}
+	echo '</details>';
 }
 
 function ais_week_import_preview( $c, array $students, array $data, array $back ): void {
 	$cid   = (int) $c->id;
-	$p     = ais_imp_parse( (string) $data['text'], $students );
+	$p     = ais_imp_parse( (string) $data['text'], $students, $cid );
 	$names = ais_week_short_names( $students );
 	$enr   = array_map( 'intval', wp_list_pluck( $students, 'id' ) );
 	$label = ais_week_label( (string) $data['monday'] );
 	echo '<div class="ais-imp-prev"><h3>' . esc_html( ais_t( 'imp_prev_title', $label ) ) . '</h3>';
 	if ( $p['problems'] ) {
+		$p['problems'] = array_values( array_unique( $p['problems'], SORT_REGULAR ) );
 		echo '<div class="ais-flash ais-flash--bad" role="alert"><strong>' . esc_html( ais_t( 'imp_problems' ) ) . '</strong><ul>';
 		foreach ( $p['problems'] as $pr ) {
 			echo '<li dir="auto">' . esc_html( ais_t( 'imp_p_' . $pr[0], $pr[1] ) ) . '</li>';
 		}
-		echo '</ul><p>' . esc_html( ais_t( 'imp_fix' ) ) . '</p></div>';
+		echo '</ul>';
+		$names_bad = array();
+		foreach ( $p['problems'] as $pr ) {
+			if ( 'surah' !== $pr[0] ) {
+				$names_bad[ ais_imp_norm( $pr[1] ) ] = $pr[1];
+			}
+		}
+		if ( $names_bad ) {
+			ais_form( 'week_import_map', $back, 'ais-form ais-imp-map' );
+			echo '<p><strong>' . esc_html( ais_t( 'imp_map_lead' ) ) . '</strong></p>';
+			echo '<input type="hidden" name="class_id" value="' . (int) $cid . '">';
+			$i = 0;
+			foreach ( $names_bad as $raw ) {
+				echo '<label class="ais-field"><span>' . wp_kses( ais_t( 'imp_map_who', '<bdi>' . esc_html( $raw ) . '</bdi>' ), array( 'bdi' => array() ) ) . '</span><input type="hidden" name="ais_raw[' . (int) $i . ']" value="' . esc_attr( $raw ) . '"><select name="ais_map[' . (int) $i . ']"><option value="">–</option>';
+				foreach ( $students as $s ) {
+					echo '<option value="' . (int) $s->id . '">' . esc_html( ais_student_name( $s ) ) . '</option>';
+				}
+				echo '</select></label>';
+				++$i;
+			}
+			echo '<div class="ais-actions"><button class="btn btn--petrol btn--sm">' . esc_html( ais_t( 'imp_map_btn' ) ) . '</button></div>';
+			echo '<p class="ais-small ais-muted">' . esc_html( ais_t( 'imp_map_hint' ) ) . '</p></form>';
+		}
+		echo '<p>' . esc_html( ais_t( 'imp_fix' ) ) . '</p></div>';
 	}
 	if ( ! $p['blocks'] && ! $p['surahs'] ) {
 		echo '<p class="ais-note">' . esc_html( ais_t( 'imp_nothing' ) ) . '</p></div>';
